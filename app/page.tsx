@@ -1,7 +1,8 @@
- 
+
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 
 type Product = {
@@ -10,8 +11,9 @@ type Product = {
   category: string;
   price: number;
   image_url: string | null;
+  image_urls?: string[] | string | null;
   sizes: string[] | string | null;
-  colors: string[];
+  colors: string[] | string[] | null;
   status: "Disponible" | "Bajo encargo" | "Agotado";
   description: string | null;
 };
@@ -32,11 +34,28 @@ const money = (n: number) =>
       })
     : "Consultar precio";
 
+function getProductImage(p: Product): string | null {
+  let images = p.image_urls;
+
+  if (typeof images === "string") {
+    try {
+      images = JSON.parse(images);
+    } catch {
+      images = [];
+    }
+  }
+
+  if (Array.isArray(images) && images.length > 0) {
+    return images[0];
+  }
+
+  return p.image_url || null;
+}
+
 export default function Home() {
   const [products, setProducts] = useState<Product[]>(demo);
   const [category, setCategory] = useState("Todos");
   const [search, setSearch] = useState("");
-  const [cart, setCart] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -49,11 +68,12 @@ export default function Home() {
       const { data, error } = await supabase
         .from("products")
         .select("*")
-        .neq("status", "Agotado")
         .order("created_at", { ascending: false });
 
       if (!error && data) {
         setProducts(data as Product[]);
+      } else if (error) {
+        console.error("Error cargando productos:", error);
       }
 
       setLoading(false);
@@ -72,67 +92,13 @@ export default function Home() {
       products.filter(
         p =>
           (category === "Todos" || p.category === category) &&
-          p.name.toLowerCase().includes(search.toLowerCase()) &&
-          p.status !== "Agotado"
+          p.name.toLowerCase().includes(search.toLowerCase())
       ),
     [products, category, search]
   );
 
-  const count = Object.values(cart).reduce((a, b) => a + b, 0);
-
-  function add(id: string) {
-    setCart(c => ({ ...c, [id]: (c[id] || 0) + 1 }));
-  }
-
-  function remove(id: string) {
-    setCart(c => {
-      const n = { ...c };
-
-      if ((n[id] || 0) <= 1) {
-        delete n[id];
-      } else {
-        n[id]--;
-      }
-
-      return n;
-    });
-  }
-
-  function order() {
-    const lines = Object.entries(cart).map(([id, qty]) => {
-      const p = products.find(x => x.id === id)!;
-      return `• ${p.name} x${qty} — ${money(p.price)}`;
-    });
-
-    const total = Object.entries(cart).reduce(
-      (sum, [id, qty]) =>
-        sum + (products.find(p => p.id === id)?.price || 0) * qty,
-      0
-    );
-
-    const msg = `Hola Offi Store 🔥 Quiero hacer este pedido:\n${lines.join("\n")}\n\nTotal estimado: ${money(total)}\n\n¿Me confirman disponibilidad, tallas y envío?`;
-
-    const phone = (
-      process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "573106068619"
-    ).replace(/\D/g, "");
-
-    window.open(
-      `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,
-      "_blank"
-    );
-  }
-
   return (
     <main>
-      <header className="topbar">
-        <a className="brand" href="#">
-          OFFI<span>STORE</span>
-        </a>
-        <a className="cartlink" href="#catalogo">
-          CATÁLOGO · {count} <span>🛍</span>
-        </a>
-      </header>
-
       <section className="hero">
         <div className="hero-copy">
           <p className="eyebrow">ROPA Y ACCESORIOS</p>
@@ -141,12 +107,16 @@ export default function Home() {
           </h1>
           <p>Tu estilo, tu flow. Prendas originales y referencias seleccionadas.</p>
           <a className="primary" href="#catalogo">
-            EXPLORAR CATÁLOGO <span>↘</span>
+            EXPLORAR CATÁLOGO <span>↓</span>
           </a>
         </div>
+
         <div className="hero-mark">
-          <span>O</span><b>F</b><span>FI</span>
-          <small>STORE / COLOMBIA</small>
+          <img
+            src="/logo-offi.png"
+            alt="Logo oficial Offi Store"
+            className="hero-offi-logo"
+          />
         </div>
       </section>
 
@@ -185,62 +155,90 @@ export default function Home() {
         {loading && <p className="muted">Cargando catálogo...</p>}
 
         <div className="products">
-          {shown.map(p => (
-            <article className="product" key={p.id}>
-              <div className="product-image">
-                {p.image_url ? (
-                  <img src={p.image_url} alt={p.name} />
-                ) : (
-                  <div className="placeholder">
-                    <span>OFFI</span>
-                    <small>{p.category.toUpperCase()}</small>
+          {shown.map(p => {
+            const image = getProductImage(p);
+            const agotado = p.status === "Agotado";
+
+            return (
+              <article className="product" key={p.id}>
+                <Link href={`/producto/${p.id}`} className="product-card-link">
+                  <div className="product-image" style={{ position: "relative", overflow: "hidden" }}>
+                    {image ? (
+                      <img
+                        src={image}
+                        alt={p.name}
+                        style={{
+                          filter: agotado ? "brightness(0.48)" : "none",
+                          transition: "filter 0.25s ease"
+                        }}
+                      />
+                    ) : (
+                      <div
+                        className="placeholder"
+                        style={{
+                          filter: agotado ? "brightness(0.48)" : "none"
+                        }}
+                      >
+                        <span>OFFI</span>
+                        <small>{p.category.toUpperCase()}</small>
+                      </div>
+                    )}
+
+                    <label
+                      style={agotado ? {
+                        position: "absolute",
+                        top: "14px",
+                        left: "0",
+                        zIndex: 2,
+                        background: "#d71920",
+                        color: "#fff",
+                        padding: "9px 15px",
+                        fontSize: "12px",
+                        fontWeight: 900,
+                        letterSpacing: "1px",
+                        borderRadius: "0 4px 4px 0"
+                      } : undefined}
+                      className={
+                        agotado
+                          ? ""
+                          : p.status === "Disponible"
+                            ? "available"
+                            : "order-only"
+                      }
+                    >
+                      {agotado ? "AGOTADO" : p.status}
+                    </label>
                   </div>
-                )}
 
-                <label className={p.status === "Disponible" ? "available" : "order-only"}>
-                  {p.status}
-                </label>
-              </div>
+                  <div className="product-info">
+                    <p className="category">{p.category}</p>
+                    <h3>{p.name}</h3>
+                    <strong>{money(p.price)}</strong>
+                  </div>
+                </Link>
 
-              <div className="product-info">
-                <p className="category">{p.category}</p>
-                <h3>{p.name}</h3>
-                <strong>{money(p.price)}</strong>
-
-                <p className="details">
-                  {Array.isArray(p.sizes) && p.sizes.length
-                    ? `Tallas: ${p.sizes.join(" / ")}`
-                    : typeof p.sizes === "string" && p.sizes.trim()
-                      ? `Tallas: ${p.sizes}`
-                      : "Consulta tallas"}
-                </p>
-
-                <button className="add" onClick={() => add(p.id)}>
-                  AGREGAR AL PEDIDO <span>＋</span>
-                </button>
-              </div>
-            </article>
-          ))}
+                <div className="product-info product-action">
+                  <Link href={`/producto/${p.id}`} className="add">
+                    {agotado ? "VER PRODUCTO" : "VER PRODUCTO"} <span>↗</span>
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
 
-        {!shown.length && (
+        {!loading && !shown.length && (
           <p className="muted">No encontramos productos con esa búsqueda.</p>
         )}
       </section>
 
-      <section className="orderbar">
-        <div>
-          <b>Tu pedido</b>
-          <span>{count} producto(s) seleccionado(s)</span>
-        </div>
-        <button disabled={!count} onClick={order}>
-          PEDIR POR WHATSAPP ↗
-        </button>
-      </section>
-
       <footer>
         <a className="brand" href="#">
-          OFFI<span>STORE</span>
+          <img
+            src="/logo-offi.png"
+            alt="Offi Store"
+            className="site-logo"
+          />
         </a>
         <p>FRESCOS X100PRE. · Envíos a toda Colombia</p>
         <small>© {new Date().getFullYear()} Offi Store</small>
@@ -252,4 +250,3 @@ export default function Home() {
     </main>
   );
 }
-

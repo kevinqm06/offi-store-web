@@ -1,3 +1,688 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap');
 :root{--black:#101010;--red:#d52d25;--paper:#f4f2ee;--muted:#777;--line:#dedbd5}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--black);font-family:'DM Sans',sans-serif}button,input,select,textarea{font:inherit}button,a{cursor:pointer}a{color:inherit;text-decoration:none}.topbar{height:76px;background:#101010;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 6vw}.brand{font:900 30px 'Barlow Condensed';letter-spacing:-1px}.brand span{color:#e23a30;font-size:15px;margin-left:8px;letter-spacing:2px}.cartlink{font-size:11px;letter-spacing:1px}.hero{background:#101010;color:white;min-height:470px;padding:70px 9vw;display:flex;align-items:center;justify-content:space-between;overflow:hidden}.hero-copy{max-width:530px;z-index:1}.eyebrow{font-size:10px;letter-spacing:3px;font-weight:700;color:var(--red)}h1,h2,h3,p{margin-top:0}.hero h1{font:900 clamp(62px,9vw,116px)/.82 'Barlow Condensed';letter-spacing:-3px;margin:22px 0}.hero h1 em{color:#e23a30;font-style:normal}.hero-copy>p:not(.eyebrow){color:#aaa;max-width:340px;line-height:1.7;font-size:14px;margin:24px 0}.primary{display:inline-flex;align-items:center;justify-content:space-between;gap:25px;background:var(--red);color:white;border:0;padding:16px 20px;font-size:11px;font-weight:700;letter-spacing:1px}.hero-mark{width:330px;height:330px;border:1px solid #333;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 100px 'Barlow Condensed';letter-spacing:-15px;color:#eee;position:relative;transform:rotate(-9deg)}.hero-mark b{color:var(--red)}.hero-mark small{position:absolute;bottom:55px;font:10px 'DM Sans';letter-spacing:4px;color:#999;transform:rotate(9deg)}.ticker{background:var(--red);color:white;padding:13px;overflow:hidden;white-space:nowrap;font-size:10px;font-weight:700;letter-spacing:2px}.catalog{padding:75px 8vw 100px}.section-head{display:flex;justify-content:space-between;align-items:end}.section-head h2,.admin-head h1{font:800 58px 'Barlow Condensed';margin:0}.section-head h2 span,.admin-head h1 span,.login-card h1 span{color:var(--red)}.muted{color:var(--muted);font-size:13px}.search{width:100%;padding:15px;border:1px solid var(--line);background:transparent;margin:30px 0 15px;outline:none}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}.filters button{border:1px solid var(--line);background:transparent;padding:9px 14px;font-size:11px}.filters button.active{background:var(--black);color:white;border-color:var(--black)}.products{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.product{background:white}.product-image{height:260px;background:#e8e5df;position:relative;display:grid;place-items:center;overflow:hidden}.product-image img{width:100%;height:100%;object-fit:cover}.placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;background:linear-gradient(145deg,#242424,#080808);color:white}.placeholder span{font:900 60px 'Barlow Condensed';letter-spacing:-3px}.placeholder small{font-size:9px;letter-spacing:3px;color:#e34a40}.product-image label{position:absolute;top:12px;left:12px;background:#fff;padding:7px 9px;font-size:9px;font-weight:700}.product-image label.order-only{background:#171717;color:white}.product-info{padding:17px}.category{font-size:9px;color:var(--red);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}.product-info h3{font:700 22px 'Barlow Condensed';margin-bottom:7px}.product-info strong{font-size:14px}.details{font-size:10px;color:#777;margin:10px 0}.add{border:0;border-top:1px solid var(--line);background:white;width:100%;padding:13px 0 0;display:flex;justify-content:space-between;font-size:9px;font-weight:700;letter-spacing:.7px}.orderbar{position:sticky;bottom:0;background:#151515;color:white;padding:15px 8vw;display:flex;justify-content:space-between;align-items:center;z-index:4}.orderbar div{display:flex;gap:12px;align-items:center}.orderbar span{font-size:11px;color:#aaa}.orderbar button{background:var(--red);color:white;border:0;padding:14px 18px;font-size:10px;font-weight:700;letter-spacing:1px}.orderbar button:disabled{opacity:.4;cursor:not-allowed}footer{background:#0e0e0e;color:white;padding:40px 8vw}footer p{font-size:10px;letter-spacing:2px;color:#aaa;margin:18px 0}footer small{font-size:10px;color:#777}.admin-link{display:block;text-align:center;background:#0e0e0e;color:#777;padding:12px;font-size:9px;letter-spacing:2px}.admin-page{min-height:100vh;padding:45px 7vw}.back{font-size:12px;color:#777}.login-card{max-width:420px;margin:9vh auto;background:white;padding:35px;display:flex;flex-direction:column;gap:16px}.login-card h1{font:800 42px 'Barlow Condensed';margin:0}.login-card label,.editor label{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:700}.login-card input,.editor input,.editor select,.editor textarea{border:1px solid var(--line);padding:12px;background:#fff;min-width:0}.admin-head{display:flex;justify-content:space-between;align-items:center;margin:25px 0 35px}.admin-grid{display:grid;grid-template-columns:360px 1fr;gap:45px;align-items:start}.editor{background:white;padding:25px;display:flex;flex-direction:column;gap:15px}.editor h2,.inventory h2{font:700 27px 'Barlow Condensed';margin:0 0 8px}.editor textarea{min-height:80px}.editor .primary{justify-content:center}.inventory-item{display:flex;justify-content:space-between;gap:15px;align-items:center;border-bottom:1px solid var(--line);padding:16px 0}.inventory-item div:first-child{display:flex;flex-direction:column;gap:5px}.inventory-item b{font-size:13px}.inventory-item small{font-size:10px;color:#777}.inventory-item button,.logout,.cancel{border:1px solid var(--line);background:transparent;padding:8px 10px;font-size:10px;margin-left:5px}.inventory-item .danger{color:var(--red)}.notice{font-size:12px;color:var(--red)}@media(max-width:900px){.products{grid-template-columns:repeat(2,1fr)}.hero-mark{width:220px;height:220px;font-size:70px}.admin-grid{grid-template-columns:1fr}}@media(max-width:560px){.topbar{padding:0 5vw}.hero{padding:60px 7vw;min-height:390px}.hero-mark{display:none}.catalog{padding:55px 5vw 75px}.section-head{display:block}.section-head .muted{margin-top:8px}.products{gap:10px}.product-image{height:190px}.product-info{padding:12px}.product-info h3{font-size:19px}.orderbar{padding:12px 5vw}.orderbar div{display:flex;flex-direction:column;align-items:flex-start;gap:3px}.orderbar button{padding:13px 10px;font-size:9px}.admin-page{padding:25px 5vw}.admin-head{align-items:flex-start;gap:12px;flex-direction:column}.inventory-item{align-items:flex-start;flex-direction:column}.inventory-item button{margin-left:0;margin-right:5px}}
+
+/* =====================================
+   LOGOS OFFI STORE
+===================================== */
+
+.site-logo {
+  width: 85px;
+  height: 55px;
+  object-fit: contain;
+}
+
+.hero-offi-logo {
+  display: block;
+  width: 35%;
+  height: auto;
+  max-height: 75%;
+  object-fit: contain;
+  object-position: center;
+  flex-shrink: 0;
+}
+
+.detail-logo {
+  width: 85px;
+  height: 60px;
+  object-fit: contain;
+}
+
+/* =====================================
+   PAGINA INDIVIDUAL DE PRODUCTO - OFFI
+===================================== */
+
+.detail-page {
+  min-height: 100vh;
+  background: #101010;
+  color: #fff;
+  padding: 35px 5vw 70px;
+}
+
+.detail-container {
+  max-width: 1200px;
+  margin: auto;
+}
+
+.detail-brand {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.back-link {
+  display: block;
+  color: #aaa;
+  font-size: 12px;
+  margin-bottom: 35px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 55px;
+  align-items: start;
+}
+
+.detail-image {
+  width: 100%;
+  height: 560px;
+  background: #1b1b1b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.detail-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.image-placeholder {
+  color: #777;
+  font-size: 13px;
+}
+
+.detail-info {
+  padding-top: 15px;
+}
+
+.detail-info h1 {
+  font: 800 48px 'Barlow Condensed';
+  margin: 15px 0;
+  color: white;
+}
+
+.detail-info h2 {
+  font-size: 25px;
+  color: #fff;
+  margin-bottom: 20px;
+}
+
+.product-description,
+.product-status {
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.variant {
+  margin: 28px 0;
+}
+
+.variant h3 {
+  color: white;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.variant-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.variant-options button {
+  min-width: 48px;
+  padding: 12px 16px;
+  border: 1px solid #444;
+  background: #1b1b1b;
+  color: white;
+  cursor: pointer;
+}
+
+.variant-options button.selected {
+  background: #d52d25;
+  border-color: #d52d25;
+}
+
+.detail-order {
+  display: block;
+  width: 100%;
+  padding: 17px;
+  margin-top: 12px;
+  border: 1px solid #d52d25;
+  background: #d52d25;
+  color: white;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.detail-order:nth-of-type(2) {
+  background: #1b1b1b;
+}
+
+.detail-order:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.detail-shipping {
+  color: #999;
+  font-size: 11px;
+  line-height: 1.8;
+  margin-top: 25px;
+}
+
+@media (max-width: 750px) {
+  .detail-page {
+    padding: 20px 5vw 50px;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .detail-image {
+    height: 370px;
+  }
+
+  .detail-info h1 {
+    font-size: 38px;
+  }
+
+  .detail-info {
+    padding-top: 0;
+  }
+}
+
+/* =====================================
+   ENCABEZADO GLOBAL OFFI STORE
+===================================== */
+
+.offi-header {
+  height: 76px;
+  width: 100%;
+  background: #101010;
+  color: #fff;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 5vw;
+  position: relative;
+  z-index: 10;
+}
+
+.offi-header-logo {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+}
+
+.offi-header-logo img {
+  width: 85px;
+  height: 55px;
+  object-fit: contain;
+}
+
+.offi-header-title {
+  justify-self: center;
+  color: #fff;
+  font: 900 26px 'Barlow Condensed';
+  letter-spacing: 2px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.offi-header-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 18px;
+}
+
+.offi-header-catalog,
+.offi-header-cart {
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.offi-header-cart {
+  border: 1px solid #d52d25;
+  padding: 11px 13px;
+}
+
+.offi-header-cart:hover {
+  background: #d52d25;
+}
+
+@media (max-width: 600px) {
+  .offi-header {
+    height: 70px;
+    padding: 0 4vw;
+  }
+
+  .offi-header-logo img {
+    width: 58px;
+    height: 48px;
+  }
+
+  .offi-header-title {
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+
+  .offi-header-actions {
+    gap: 8px;
+  }
+
+  .offi-header-catalog {
+    display: none;
+  }
+
+  .offi-header-cart {
+    font-size: 9px;
+    padding: 9px 8px;
+  }
+}
+
+/* =====================================
+   LOGO PRINCIPAL - PORTADA
+===================================== */
+
+.hero-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+}
+
+.hero-offi-logo {
+  display: block;
+  width: 35%;
+  height: auto;
+  max-height: 75%;
+  object-fit: contain;
+  object-position: center;
+  margin: 0 auto;
+  flex-shrink: 0;
+transform: translateX(250px);
+}
+.hero-mark small {
+  display: none !important;
+}
+
+/* =====================================
+   ADMINISTRACION OFFI STORE
+===================================== */
+
+.admin-page {
+  min-height: 100vh;
+  padding: 45px 7vw;
+  background: #f4f2ee;
+}
+
+.admin-head {
+  padding-bottom: 25px;
+  border-bottom: 1px solid #dedbd5;
+}
+
+.admin-head h1 {
+  font-size: 64px;
+  letter-spacing: -1px;
+}
+
+.admin-head > div:last-child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-head .back {
+  font-weight: 700;
+}
+
+.logout {
+  background: #101010;
+  color: white;
+  border: 0;
+  padding: 12px 16px;
+  margin: 0;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.admin-grid {
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: 35px;
+}
+
+.editor {
+  padding: 28px;
+  box-shadow: 0 8px 30px #0000000a;
+  border-top: 4px solid #d52d25;
+}
+
+.editor h2,
+.inventory h2 {
+  font-size: 32px;
+  margin-bottom: 15px;
+}
+
+.editor label {
+  gap: 9px;
+  font-size: 11px;
+  letter-spacing: .3px;
+}
+
+.editor input,
+.editor select,
+.editor textarea,
+.login-card input {
+  width: 100%;
+  border: 1px solid #dedbd5;
+  border-radius: 0;
+  padding: 13px;
+  font-size: 12px;
+  outline: none;
+  transition: border .2s;
+}
+
+.editor input:focus,
+.editor select:focus,
+.editor textarea:focus,
+.login-card input:focus {
+  border-color: #d52d25;
+}
+
+.editor textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.editor .primary {
+  width: 100%;
+  cursor: pointer;
+}
+
+.editor .cancel {
+  margin: 0;
+  padding: 12px;
+  cursor: pointer;
+}
+
+.inventory {
+  min-width: 0;
+}
+
+.inventory h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.inventory h2 span {
+  background: #101010;
+  color: white;
+  padding: 5px 10px;
+  font: 700 13px 'DM Sans';
+}
+
+.inventory-item {
+  background: white;
+  padding: 18px;
+  margin-bottom: 10px;
+  border: 1px solid #e8e5df;
+  border-bottom: 1px solid #e8e5df;
+  transition: border .2s;
+}
+
+.inventory-item:hover {
+  border-color: #d52d25;
+}
+
+.inventory-item b {
+  font-size: 14px;
+}
+
+.inventory-item small {
+  line-height: 1.6;
+}
+
+.inventory-item button {
+  padding: 10px 13px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.inventory-item .danger {
+  border-color: #d52d25;
+}
+
+.inventory-item .danger:hover {
+  background: #d52d25;
+  color: white;
+}
+
+.login-card {
+  border-top: 4px solid #d52d25;
+  box-shadow: 0 10px 35px #0000000d;
+}
+
+.login-card .primary {
+  width: 100%;
+  cursor: pointer;
+}
+
+.notice {
+  padding: 12px;
+  background: #fff0ee;
+  border-left: 3px solid #d52d25;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .admin-page {
+    padding: 25px 5vw;
+  }
+
+  .admin-head h1 {
+    font-size: 48px;
+  }
+
+  .admin-head > div:last-child {
+    flex-wrap: wrap;
+  }
+
+  .editor {
+    padding: 20px;
+  }
+
+  .inventory-item {
+    padding: 15px;
+  }
+}
+/* GALERIA DE FOTOS DEL ADMIN */
+.admin-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.admin-photo-grid img {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  border: 1px solid #dedbd5;
+  background: white;
+  border-radius: 4px;
+}
+
+.hero-mark {
+  background: transparent !important;
+}
+
+.hero-mark::before,
+.hero-mark::after {
+  display: none !important;
+  content: none !important;
+}
+/* ELIMINAR CIRCULO DE LA PORTADA */
+.hero-mark {
+  width: auto !important;
+  height: auto !important;
+  border: none !important;
+  border-radius: 0 !important;
+  transform: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.hero-mark::before,
+.hero-mark::after {
+  content: none !important;
+  display: none !important;
+}
+/* =====================================
+   MEJORA DE CONTRASTE - ADMIN OFFI
+===================================== */
+
+.admin-page {
+  background: #191919 !important;
+  color: #f5f5f5 !important;
+}
+
+.admin-page .admin-head {
+  border-bottom-color: #393939;
+}
+
+.admin-page .admin-head h1 {
+  color: #fff;
+}
+
+.admin-page .back,
+.admin-page .muted {
+  color: #bdbdbd;
+}
+
+.admin-page .editor,
+.admin-page .login-card {
+  background: #252525 !important;
+  color: #fff !important;
+  border: 1px solid #3c3c3c;
+  border-top: 4px solid #d52d25;
+  box-shadow: 0 8px 25px #00000035;
+}
+
+.admin-page .editor h2,
+.admin-page .inventory h2 {
+  color: #fff;
+}
+
+.admin-page .editor label,
+.admin-page .login-card label {
+  color: #e8e8e8;
+}
+
+.admin-page .editor input,
+.admin-page .editor select,
+.admin-page .editor textarea,
+.admin-page .login-card input {
+  background: #333 !important;
+  color: #fff !important;
+  border: 1px solid #555 !important;
+}
+
+.admin-page .editor input::placeholder,
+.admin-page .editor textarea::placeholder,
+.admin-page .login-card input::placeholder {
+  color: #aaa;
+}
+
+.admin-page .editor input:focus,
+.admin-page .editor select:focus,
+.admin-page .editor textarea:focus,
+.admin-page .login-card input:focus {
+  border-color: #e23a30 !important;
+}
+
+.admin-page .inventory-item {
+  background: #252525 !important;
+  border: 1px solid #414141 !important;
+  color: #fff;
+}
+
+.admin-page .inventory-item b {
+  color: #fff;
+}
+
+.admin-page .inventory-item small {
+  color: #bdbdbd;
+}
+
+.admin-page .inventory-item button,
+.admin-page .cancel {
+  background: #333;
+  color: #fff;
+  border: 1px solid #555;
+}
+
+.admin-page .inventory-item button:hover,
+.admin-page .cancel:hover {
+  border-color: #d52d25;
+}
+
+.admin-page .inventory-item .danger {
+  color: #ff7770;
+  border-color: #a8322c;
+}
+
+.admin-page .inventory-item .danger:hover {
+  background: #d52d25;
+  color: #fff;
+}
+
+.admin-page .logout {
+  background: #d52d25;
+  color: #fff;
+}
+
+.admin-page .notice {
+  background: #3a211f;
+  color: #ffaaa5;
+  border-left-color: #e23a30;
+}
+
+.admin-page .inventory h2 span {
+  background: #d52d25;
+  color: #fff;
+}
+
+.admin-page .primary {
+  background: #d52d25;
+  color: #fff;
+}
+
+.admin-page .primary:hover {
+  background: #b9231c;
+}
+
+.admin-page .admin-photo-grid img {
+  background: #333;
+  border-color: #555;
+}
+
+@media (max-width: 560px) {
+  .admin-page {
+    background: #191919 !important;
+  }
+}
