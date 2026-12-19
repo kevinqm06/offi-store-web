@@ -8,6 +8,7 @@ type Product = {
   id: string;
   name: string;
   category: string;
+  brand?: string | null;
   price: number;
   image_url: string | null;
   image_urls?: string[] | string | null;
@@ -51,9 +52,37 @@ type Expense = {
   category: string | null;
 };
 
+const departments = ["Ropa", "Calzado", "Accesorios"];
+const genders = ["Hombre", "Mujer"];
+
+const clothingTypes = [
+  "Camisetas", "Pantalonetas", "Sudaderas", "Bermudas",
+  "Jeans", "Busos", "Chaquetas", "Conjuntos", "Otros",
+];
+
+const footwearTypes = ["Tenis", "Chanclas", "Sandalias", "Otros"];
+
+const accessoryTypes = [
+  "Gorras", "Relojes", "Gafas", "Bolsos",
+  "Cadenas", "Medias", "Otros",
+];
+
+const brands = [
+  "Nike",
+  "Jordan",
+  "Adidas",
+  "Fashion Nova",
+  "Monastery",
+  "Otras",
+];
+
 const empty = {
   name: "",
+  department: "Ropa",
+  gender: "Hombre",
   category: "Camisetas",
+  brand: "Nike",
+  otherBrand: "",
   price: "",
   cost_price: "",
   shipping_cost: "",
@@ -102,6 +131,91 @@ function money(value: number) {
   return Number(value || 0).toLocaleString("es-CO", {
     maximumFractionDigits: 0,
   });
+}
+
+function getProductDetails(category: string, savedBrand?: string | null) {
+  const parts = (category || "").split("|||");
+
+  // Formato actual: Departamento|||Género|||Tipo
+  if (parts.length >= 3) {
+    return {
+      department: parts[0] || "Ropa",
+      gender: parts[1] || "Hombre",
+      category: parts[2] || "Otros",
+      brand: savedBrand || (parts.length >= 4 ? parts.slice(3).join("|||") : "Sin marca"),
+    };
+  }
+
+  // Formato anterior: Hombre|||Camisetas
+  if (parts.length === 2) {
+    const oldSection = parts[0];
+    const oldCategory = parts[1];
+
+    if (oldSection === "Hombre" || oldSection === "Mujer") {
+      return {
+        department: "Ropa",
+        gender: oldSection,
+        category: oldCategory,
+        brand: savedBrand || "Sin marca",
+      };
+    }
+
+    if (oldSection === "Accesorios") {
+      return {
+        department: "Accesorios",
+        gender: "General",
+        category: oldCategory,
+        brand: savedBrand || "Sin marca",
+      };
+    }
+
+    if (oldSection === "Zapatos y chanclas") {
+      return {
+        department: "Calzado",
+        gender: "Hombre",
+        category: oldCategory,
+        brand: savedBrand || "Sin marca",
+      };
+    }
+  }
+
+  // Compatibilidad con categorías antiguas.
+  const oldCategory = category || "Otros";
+
+  if (["Gorras", "Relojes", "Gafas", "Bolsos", "Cadenas", "Medias"].includes(oldCategory)) {
+    return {
+      department: "Accesorios",
+      gender: "General",
+      category: oldCategory,
+      brand: savedBrand || "Sin marca",
+    };
+  }
+
+  if (["Calzado", "Tenis", "Chanclas", "Sandalias"].includes(oldCategory)) {
+    return {
+      department: "Calzado",
+      gender: "Hombre",
+      category: oldCategory === "Calzado" ? "Tenis" : oldCategory,
+      brand: savedBrand || "Sin marca",
+    };
+  }
+
+  return {
+    department: "Ropa",
+    gender: "Hombre",
+    category: oldCategory,
+    brand: savedBrand || "Sin marca",
+  };
+}
+
+function formatProductCategory(category: string, brand?: string | null) {
+  const p = getProductDetails(category, brand);
+
+  if (p.department === "Accesorios") {
+    return `Accesorios · ${p.category} · ${p.brand}`;
+  }
+
+  return `${p.department} · ${p.gender} · ${p.category} · ${p.brand}`;
 }
 
 const menu = [
@@ -242,6 +356,13 @@ export default function Admin() {
   const productSizes = useMemo(() => parseList(form.sizes), [form.sizes]);
   const productColors = useMemo(() => parseList(form.colors), [form.colors]);
 
+  const availableTypes =
+    form.department === "Ropa"
+      ? clothingTypes
+      : form.department === "Calzado"
+        ? footwearTypes
+        : accessoryTypes;
+
   const saleProduct = items.find(p => p.id === saleForm.product_id);
   const saleVariants = inventory.filter(row => row.product_id === saleForm.product_id);
 
@@ -307,12 +428,39 @@ export default function Admin() {
     setNotice("");
   }
 
+  function updateDepartment(value: string) {
+    const firstType =
+      value === "Ropa"
+        ? clothingTypes[0]
+        : value === "Calzado"
+          ? footwearTypes[0]
+          : accessoryTypes[0];
+
+    setForm(current => ({
+      ...current,
+      department: value,
+      gender: value === "Accesorios" ? "General" : "Hombre",
+      category: firstType,
+    }));
+  }
+
   async function save(e: FormEvent) {
     e.preventDefault();
     if (!supabase || saving) return;
 
     setSaving(true);
     setNotice("");
+
+    const finalBrand =
+      form.brand === "Otras"
+        ? form.otherBrand.trim()
+        : form.brand;
+
+    if (!finalBrand) {
+      setNotice("Escribe el nombre de la marca.");
+      setSaving(false);
+      return;
+    }
 
     let galleryUrls = [...existingImages];
 
@@ -341,9 +489,16 @@ export default function Admin() {
     const sizes = productSizes;
     const colors = productColors;
 
+    const categoryValue = [
+      form.department,
+      form.department === "Accesorios" ? "General" : form.gender,
+      form.category,
+    ].join("|||");
+
     const row = {
       name: form.name.trim(),
-      category: form.category,
+      category: categoryValue,
+      brand: finalBrand,
       price: Number(form.price) || 0,
       cost_price: Number(form.cost_price) || 0,
       shipping_cost: Number(form.shipping_cost) || 0,
@@ -391,9 +546,10 @@ export default function Admin() {
       }
     }
 
+    const wasEditing = Boolean(editing);
     closeProductForm();
     await load();
-    setNotice(editing ? "Producto actualizado correctamente." : "Producto agregado correctamente.");
+    setNotice(wasEditing ? "Producto actualizado correctamente." : "Producto agregado correctamente.");
     setSaving(false);
   }
 
@@ -421,10 +577,17 @@ export default function Admin() {
       });
     });
 
+    const details = getProductDetails(p.category, p.brand);
+    const knownBrand = brands.includes(details.brand);
+
     setStockRows(currentStock);
     setForm({
       name: p.name,
-      category: p.category,
+      department: details.department,
+      gender: details.gender === "Mujer" ? "Mujer" : "Hombre",
+      category: details.category,
+      brand: knownBrand ? details.brand : "Otras",
+      otherBrand: knownBrand || details.brand === "Sin marca" ? "" : details.brand,
       price: String(p.price),
       cost_price: String(p.cost_price || 0),
       shipping_cost: String(p.shipping_cost || 0),
@@ -903,7 +1066,7 @@ export default function Admin() {
                   <article className="inventory-item" key={p.id}>
                     <div>
                       <b>{p.name}</b>
-                      <small>{p.category} · {p.status}</small>
+                      <small>{formatProductCategory(p.category, p.brand)} · {p.status}</small>
                       <small>Precio: ${money(Number(p.price))} COP · Existencias: {totalStock}</small>
                     </div>
                     <div className="form-actions">
@@ -947,7 +1110,7 @@ export default function Admin() {
                         <b>{p.name}</b>
                         <b>{total} unidades</b>
                       </div>
-                      <small>{p.category} · {p.status}</small>
+                      <small>{formatProductCategory(p.category, p.brand)} · {p.status}</small>
                       {rows.map(row => (
                         <div className="detail-line" key={row.id} style={{ padding: "7px 0", borderBottom: "1px solid #333" }}>
                           <small>{row.size} · {row.color}</small>
@@ -1073,7 +1236,7 @@ export default function Admin() {
                 </article>
               ))}
 
-              {!expenses.length && <p className="muted">Todavía no hay gastos registrados.</p>}
+              {!expenses.length && <p className="muted">Todavía no has registrado gastos.</p>}
             </>
           )}
 
@@ -1115,32 +1278,105 @@ export default function Admin() {
 
               <form onSubmit={save}>
                 <label>
-                  Nombre
-                  <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} required />
+                  Nombre del producto
+                  <input
+                    value={form.name}
+                    onChange={e => setForm({ ...form, name: e.target.value })}
+                    required
+                  />
                 </label>
 
                 <label>
-                  Categoría
-                  <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>
-                    {["Hombre", "Mujer", "Accesorios", "Zapatos y chanclas", "Camisetas", "Pantalonetas", "Sudaderas", "Gorras", "Calzado", "Otros"].map(x => (
-                      <option key={x}>{x}</option>
+                  Sección principal
+                  <select
+                    value={form.department}
+                    onChange={e => updateDepartment(e.target.value)}
+                  >
+                    {departments.map(x => (
+                      <option key={x} value={x}>{x}</option>
+                    ))}
+                  </select>
+                </label>
+
+                {form.department !== "Accesorios" && (
+                  <label>
+                    Género
+                    <select
+                      value={form.gender}
+                      onChange={e => setForm({ ...form, gender: e.target.value })}
+                    >
+                      {genders.map(x => (
+                        <option key={x} value={x}>{x}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
+                <label>
+                  Categoría del producto
+                  <select
+                    value={form.category}
+                    onChange={e => setForm({ ...form, category: e.target.value })}
+                  >
+                    {[...new Set([...availableTypes, form.category])].map(x => (
+                      <option key={x} value={x}>{x}</option>
                     ))}
                   </select>
                 </label>
 
                 <label>
+                  Marca
+                  <select
+                    value={form.brand}
+                    onChange={e => setForm({ ...form, brand: e.target.value })}
+                  >
+                    {brands.map(x => (
+                      <option key={x} value={x}>{x}</option>
+                    ))}
+                  </select>
+                </label>
+
+                {form.brand === "Otras" && (
+                  <label>
+                    Escribe el nombre de la marca
+                    <input
+                      value={form.otherBrand}
+                      onChange={e => setForm({ ...form, otherBrand: e.target.value })}
+                      placeholder="Nombre de la marca"
+                      required
+                    />
+                  </label>
+                )}
+
+                <label>
                   Precio de venta (COP)
-                  <input type="number" min="0" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} required />
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.price}
+                    onChange={e => setForm({ ...form, price: e.target.value })}
+                    required
+                  />
                 </label>
 
                 <label>
                   Costo de compra por unidad (COP)
-                  <input type="number" min="0" value={form.cost_price} onChange={e => setForm({ ...form, cost_price: e.target.value })} />
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.cost_price}
+                    onChange={e => setForm({ ...form, cost_price: e.target.value })}
+                  />
                 </label>
 
                 <label>
                   Costo de envío por unidad (COP)
-                  <input type="number" min="0" value={form.shipping_cost} onChange={e => setForm({ ...form, shipping_cost: e.target.value })} />
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.shipping_cost}
+                    onChange={e => setForm({ ...form, shipping_cost: e.target.value })}
+                  />
                 </label>
 
                 <label>
@@ -1165,27 +1401,43 @@ export default function Admin() {
                   </div>
                 )}
 
-                <button type="button" className="cancel" onClick={() => {
-                  setSelectedFiles([]);
-                  setExistingImages([]);
-                  setForm(current => ({ ...current, image_url: "" }));
-                }}>
+                <button
+                  type="button"
+                  className="cancel"
+                  onClick={() => {
+                    setSelectedFiles([]);
+                    setExistingImages([]);
+                    setForm(current => ({ ...current, image_url: "" }));
+                  }}
+                >
                   Quitar fotos seleccionadas y existentes
                 </button>
 
                 <label>
                   URL de imagen (opcional)
-                  <input value={form.image_url} onChange={e => setForm({ ...form, image_url: e.target.value })} placeholder="https://..." />
+                  <input
+                    value={form.image_url}
+                    onChange={e => setForm({ ...form, image_url: e.target.value })}
+                    placeholder="https://..."
+                  />
                 </label>
 
                 <label>
                   Tallas, separadas por coma
-                  <input value={form.sizes} onChange={e => setForm({ ...form, sizes: e.target.value })} placeholder="S, M, L, XL" />
+                  <input
+                    value={form.sizes}
+                    onChange={e => setForm({ ...form, sizes: e.target.value })}
+                    placeholder="S, M, L, XL"
+                  />
                 </label>
 
                 <label>
                   Colores, separados por coma
-                  <input value={form.colors} onChange={e => setForm({ ...form, colors: e.target.value })} placeholder="Negro, Blanco" />
+                  <input
+                    value={form.colors}
+                    onChange={e => setForm({ ...form, colors: e.target.value })}
+                    placeholder="Negro, Blanco"
+                  />
                 </label>
 
                 <div style={{ marginTop: 20 }}>
@@ -1204,7 +1456,10 @@ export default function Admin() {
                               min="0"
                               step="1"
                               value={stockRows[key] ?? ""}
-                              onChange={e => setStockRows(current => ({ ...current, [key]: e.target.value }))}
+                              onChange={e => setStockRows(current => ({
+                                ...current,
+                                [key]: e.target.value,
+                              }))}
                               placeholder="Cantidad"
                             />
                           </label>
@@ -1218,7 +1473,10 @@ export default function Admin() {
 
                 <label style={{ marginTop: 18 }}>
                   Disponibilidad
-                  <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}>
+                  <select
+                    value={form.status}
+                    onChange={e => setForm({ ...form, status: e.target.value })}
+                  >
                     <option>Disponible</option>
                     <option>Bajo encargo</option>
                     <option>Agotado</option>
@@ -1227,14 +1485,19 @@ export default function Admin() {
 
                 <label>
                   Descripción
-                  <textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
+                  <textarea
+                    value={form.description}
+                    onChange={e => setForm({ ...form, description: e.target.value })}
+                  />
                 </label>
 
                 <div className="form-actions" style={{ marginTop: 14 }}>
                   <button className="primary" type="submit" disabled={saving}>
                     {saving ? "GUARDANDO..." : "GUARDAR PRODUCTO →"}
                   </button>
-                  <button type="button" className="cancel" onClick={closeProductForm}>CANCELAR</button>
+                  <button type="button" className="cancel" onClick={closeProductForm}>
+                    CANCELAR
+                  </button>
                 </div>
               </form>
             </section>
@@ -1248,9 +1511,15 @@ export default function Admin() {
               <form onSubmit={registerSale}>
                 <label>
                   Producto
-                  <select value={saleForm.product_id} onChange={e => updateSaleProduct(e.target.value)} required>
+                  <select
+                    value={saleForm.product_id}
+                    onChange={e => updateSaleProduct(e.target.value)}
+                    required
+                  >
                     <option value="">Seleccionar producto</option>
-                    {items.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    {items.map(p => (
+                      <option key={p.id} value={p.id}>{p.name}</option>
+                    ))}
                   </select>
                 </label>
 
@@ -1260,20 +1529,32 @@ export default function Admin() {
                       Talla
                       <select
                         value={saleForm.size}
-                        onChange={e => setSaleForm({ ...saleForm, size: e.target.value, color: "" })}
+                        onChange={e => setSaleForm({
+                          ...saleForm,
+                          size: e.target.value,
+                          color: "",
+                        })}
                         required
                       >
                         <option value="">Seleccionar talla</option>
-                        {[...new Set(saleVariants.map(row => row.size))].map(size => <option key={size}>{size}</option>)}
+                        {[...new Set(saleVariants.map(row => row.size))].map(size => (
+                          <option key={size}>{size}</option>
+                        ))}
                       </select>
                     </label>
 
                     <label>
                       Color
-                      <select value={saleForm.color} onChange={e => setSaleForm({ ...saleForm, color: e.target.value })} required>
+                      <select
+                        value={saleForm.color}
+                        onChange={e => setSaleForm({ ...saleForm, color: e.target.value })}
+                        required
+                      >
                         <option value="">Seleccionar color</option>
                         {saleVariants.filter(row => row.size === saleForm.size).map(row => (
-                          <option key={row.id} value={row.color}>{row.color} ({row.quantity} disponibles)</option>
+                          <option key={row.id} value={row.color}>
+                            {row.color} ({row.quantity} disponibles)
+                          </option>
                         ))}
                       </select>
                     </label>
@@ -1284,32 +1565,63 @@ export default function Admin() {
 
                 <label>
                   Cantidad vendida
-                  <input type="number" min="1" max={selectedSaleStock?.quantity ?? 1} step="1" value={saleForm.quantity} onChange={e => setSaleForm({ ...saleForm, quantity: e.target.value })} required />
+                  <input
+                    type="number"
+                    min="1"
+                    max={selectedSaleStock?.quantity ?? 1}
+                    step="1"
+                    value={saleForm.quantity}
+                    onChange={e => setSaleForm({ ...saleForm, quantity: e.target.value })}
+                    required
+                  />
                 </label>
 
                 <label>
                   Precio de venta por unidad (COP)
-                  <input type="number" min="0" value={saleForm.sale_price} onChange={e => setSaleForm({ ...saleForm, sale_price: e.target.value })} required />
+                  <input
+                    type="number"
+                    min="0"
+                    value={saleForm.sale_price}
+                    onChange={e => setSaleForm({ ...saleForm, sale_price: e.target.value })}
+                    required
+                  />
                 </label>
 
                 <label>
                   Costo de compra por unidad (COP)
-                  <input type="number" min="0" value={saleForm.cost_price} onChange={e => setSaleForm({ ...saleForm, cost_price: e.target.value })} required />
+                  <input
+                    type="number"
+                    min="0"
+                    value={saleForm.cost_price}
+                    onChange={e => setSaleForm({ ...saleForm, cost_price: e.target.value })}
+                    required
+                  />
                 </label>
 
                 <label>
                   Envío total de esta venta (COP)
-                  <input type="number" min="0" value={saleForm.shipping_cost} onChange={e => setSaleForm({ ...saleForm, shipping_cost: e.target.value })} />
+                  <input
+                    type="number"
+                    min="0"
+                    value={saleForm.shipping_cost}
+                    onChange={e => setSaleForm({ ...saleForm, shipping_cost: e.target.value })}
+                  />
                 </label>
 
                 <label>
                   Nombre del cliente (opcional)
-                  <input value={saleForm.customer_name} onChange={e => setSaleForm({ ...saleForm, customer_name: e.target.value })} />
+                  <input
+                    value={saleForm.customer_name}
+                    onChange={e => setSaleForm({ ...saleForm, customer_name: e.target.value })}
+                  />
                 </label>
 
                 <label>
                   Teléfono del cliente (opcional)
-                  <input value={saleForm.customer_phone} onChange={e => setSaleForm({ ...saleForm, customer_phone: e.target.value })} />
+                  <input
+                    value={saleForm.customer_phone}
+                    onChange={e => setSaleForm({ ...saleForm, customer_phone: e.target.value })}
+                  />
                 </label>
 
                 <article className="editor" style={{ marginTop: 16 }}>
@@ -1329,7 +1641,9 @@ export default function Admin() {
                   <button className="primary" type="submit" disabled={registeringSale || !selectedSaleStock}>
                     {registeringSale ? "REGISTRANDO..." : "CONFIRMAR VENTA"}
                   </button>
-                  <button type="button" className="cancel" onClick={() => setShowSaleForm(false)}>CANCELAR</button>
+                  <button type="button" className="cancel" onClick={() => setShowSaleForm(false)}>
+                    CANCELAR
+                  </button>
                 </div>
               </form>
             </section>
@@ -1341,18 +1655,34 @@ export default function Admin() {
               <form onSubmit={registerExpense}>
                 <label>
                   Descripción del gasto
-                  <input value={expenseForm.description} onChange={e => setExpenseForm({ ...expenseForm, description: e.target.value })} placeholder="Ej. Envío de mercancía" required />
+                  <input
+                    value={expenseForm.description}
+                    onChange={e => setExpenseForm({ ...expenseForm, description: e.target.value })}
+                    placeholder="Ej. Envío de mercancía"
+                    required
+                  />
                 </label>
 
                 <label>
                   Valor del gasto (COP)
-                  <input type="number" min="1" value={expenseForm.amount} onChange={e => setExpenseForm({ ...expenseForm, amount: e.target.value })} required />
+                  <input
+                    type="number"
+                    min="1"
+                    value={expenseForm.amount}
+                    onChange={e => setExpenseForm({ ...expenseForm, amount: e.target.value })}
+                    required
+                  />
                 </label>
 
                 <label>
                   Categoría
-                  <select value={expenseForm.category} onChange={e => setExpenseForm({ ...expenseForm, category: e.target.value })}>
-                    {["Envíos", "Compras", "Publicidad", "Empaques", "Servicios", "Otros"].map(category => <option key={category}>{category}</option>)}
+                  <select
+                    value={expenseForm.category}
+                    onChange={e => setExpenseForm({ ...expenseForm, category: e.target.value })}
+                  >
+                    {["Envíos", "Compras", "Publicidad", "Empaques", "Servicios", "Otros"].map(category => (
+                      <option key={category}>{category}</option>
+                    ))}
                   </select>
                 </label>
 
@@ -1360,7 +1690,9 @@ export default function Admin() {
                   <button className="primary" type="submit" disabled={registeringExpense}>
                     {registeringExpense ? "GUARDANDO..." : "GUARDAR GASTO"}
                   </button>
-                  <button type="button" className="cancel" onClick={() => setShowExpenseForm(false)}>CANCELAR</button>
+                  <button type="button" className="cancel" onClick={() => setShowExpenseForm(false)}>
+                    CANCELAR
+                  </button>
                 </div>
               </form>
             </section>
